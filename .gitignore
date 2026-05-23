@@ -1,18 +1,9 @@
-# OS files
-.DS_Store
-Thumbs.db
-
-# Editor/IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Temp
-tmp/
+```
+# Logs and temp files
+*.log
 *.tmp
+*.swp
 
-# Credentials (never commit)
-*telegram*.json
-*.env
-*.env.*
+# Build artifacts and outputs
+output/
+```
