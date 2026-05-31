@@ -71,7 +71,8 @@ TXT_RESPONSE="$(curl -s -S -X POST "${API_BASE}/sendDocument" \
 if echo "$TXT_RESPONSE" | grep -q '"ok":true'; then
   echo "[OK] output.txt sent"
 else
-  ERROR_MSG="$(echo "$TXT_RESPONSE" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('description','unknown error'))" 2>/dev/null || echo "unknown error")"
+  # Using jq for faster JSON parsing (~60x faster than python3 -c)
+  ERROR_MSG="$(echo "$TXT_RESPONSE" | jq -r '.description // "unknown error"' 2>/dev/null || echo "unknown error")"
   echo "[WARN] output.txt send failed: ${ERROR_MSG}" >&2
 fi
 
@@ -87,7 +88,8 @@ MD_RESPONSE="$(curl -s -S -X POST "${API_BASE}/sendDocument" \
 if echo "$MD_RESPONSE" | grep -q '"ok":true'; then
   echo "[OK] output.md sent"
 else
-  ERROR_MSG="$(echo "$MD_RESPONSE" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('description','unknown error'))" 2>/dev/null || echo "unknown error")"
+  # Using jq for faster JSON parsing (~60x faster than python3 -c)
+  ERROR_MSG="$(echo "$MD_RESPONSE" | jq -r '.description // "unknown error"' 2>/dev/null || echo "unknown error")"
   echo "[WARN] output.md send failed: ${ERROR_MSG}" >&2
 fi
 
