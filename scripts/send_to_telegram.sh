@@ -13,6 +13,12 @@
 
 set -euo pipefail
 
+# --- Dependencies ---
+if ! command -v jq >/dev/null 2>&1; then
+  echo "[ERROR] jq is required but not installed. Please install jq." >&2
+  exit 1
+fi
+
 BOT_TOKEN="${TELEGRAM_BOT_TOKEN:-}"
 CHAT_ID="${TELEGRAM_CHAT_ID:-}"
 API_BASE="https://api.telegram.org/bot${BOT_TOKEN}"
@@ -68,10 +74,11 @@ TXT_RESPONSE="$(curl -s -S -X POST "${API_BASE}/sendDocument" \
   --connect-timeout 15 \
   --max-time 60 2>&1)" || true
 
-if echo "$TXT_RESPONSE" | grep -q '"ok":true'; then
+if echo "$TXT_RESPONSE" | jq -e '.ok' > /dev/null 2>&1; then
   echo "[OK] output.txt sent"
 else
-  ERROR_MSG="$(echo "$TXT_RESPONSE" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('description','unknown error'))" 2>/dev/null || echo "unknown error")"
+  # Use jq for faster JSON parsing than python3
+  ERROR_MSG="$(echo "$TXT_RESPONSE" | jq -r '.description // "unknown error"' 2>/dev/null || echo "unknown error")"
   echo "[WARN] output.txt send failed: ${ERROR_MSG}" >&2
 fi
 
@@ -84,10 +91,11 @@ MD_RESPONSE="$(curl -s -S -X POST "${API_BASE}/sendDocument" \
   --connect-timeout 15 \
   --max-time 60 2>&1)" || true
 
-if echo "$MD_RESPONSE" | grep -q '"ok":true'; then
+if echo "$MD_RESPONSE" | jq -e '.ok' > /dev/null 2>&1; then
   echo "[OK] output.md sent"
 else
-  ERROR_MSG="$(echo "$MD_RESPONSE" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('description','unknown error'))" 2>/dev/null || echo "unknown error")"
+  # Use jq for faster JSON parsing than python3
+  ERROR_MSG="$(echo "$MD_RESPONSE" | jq -r '.description // "unknown error"' 2>/dev/null || echo "unknown error")"
   echo "[WARN] output.md send failed: ${ERROR_MSG}" >&2
 fi
 
